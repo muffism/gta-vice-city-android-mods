@@ -1,4 +1,6 @@
-# GTA Vice City: heavy modpack on PC + running it offline on an Android tablet (Winlator)
+# GTA Vice City on Android with mods
+
+**Heavily modded GTA Vice City (PC) running offline on an Android tablet with Winlator**
 
 A complete, tested walkthrough for turning the original 2002 **GTA: Vice City (PC, v1.0)** into a
 modernised, heavily modded version, and then running that same modded game **offline on an Android
