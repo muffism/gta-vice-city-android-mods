@@ -119,18 +119,20 @@ unmodded game loaded straight into gameplay at ~2x the menu framerate.
 | Windows version | Windows XP (Win10 default also fine) |
 | Processor affinity | all cores |
 | Environment variables | Winlator defaults (no overrides needed) |
+| HUD Mode | Simple (FPS), optional FPS counter, top-left |
 
 ### Game-side changes for the tablet build
 - `scripts\global.ini` → **`UseD3D8to9=0`** ([`configs/tablet/global.ini`](configs/tablet/global.ini)).
   Let DXVK handle Direct3D 8 natively. With the d3d8→d3d9 converter on Vortek the menus render garbled.
 - **GrinchTrainer removed:** it crashes on load on this path (`c0000005` inside the trainer), and it needs the
   d3d8→d3d9 converter, which on Vortek draws garbage blocks over menus and gameplay (with or without the trainer).
-  So no trainer on the tablet; GInput's controller cheat combos still work.
+  So no GrinchTrainer on the tablet. Use the CLEO cheat menu + CheatPad below instead (works with the controller).
 - Controller: GInput `ControlsSet=5` (GTA IV-style: LT aim / RT shoot, RT gas / LT brake). Restart the game after editing the ini.
 - **SkyGfx removed.** Under Winlator it errors with *"SkyGFX: Couldn't load neo\neo.txd"*.
   ⚠ Winlator's ASI loader also loads `.asi` files from **subfolders**, so a "moved aside" `skygfx.asi` in
   e.g. `_extras\` still loads. Rename it to `.asi.disabled`.
 - `vcmp-proxy.dll` (multiplayer) and `rwd3d9.dll` renamed to `.disabled` (not needed).
+- **Keep `mss\*.m3d` (Miles 3D audio providers) in place.** Moving them out to debug left the game silent.
 - Intro `.mpg` videos moved out. They're black under Winlator anyway (no MPEG decoding), and skipping them is faster.
 - HD textures + Deluxe cars + 100% save all work with the settings above (~40 FPS indoors, smooth outdoors).
 
@@ -162,7 +164,29 @@ text, so no d3d9 overlay is needed.
    In game: Winlator menu → *Input Controls* → profile **VC Cheats** → OK. The Xbox controller keeps working alongside.
    (Selection doesn't persist between launches: pick it once per session.)
 
-Result: offline, HD, Deluxe cars, controller via GInput, 100% save. Playable.
+### Xbox controller layout (GInput `ControlsSet=5`, GTA IV/V style)
+| On foot | | In a car | |
+|---|---|---|---|
+| LT | aim | RT | gas |
+| RT | shoot | LT | brake / reverse |
+| A | sprint | A | handbrake |
+| X | jump | B | shoot (drive-by) |
+| B | punch | Y | exit car |
+| Y | enter car | D-pad ◀ ▶ | radio station |
+| D-pad ◀ ▶ | change weapon | LB / RB | look left / right |
+| RB | centre camera | LS click | horn |
+
+Pair the controller over Bluetooth with Android; Winlator passes it to the game (no Input Controls profile needed).
+Hold **View** for the CheatPad cheat combos above. When the game is running, the Android back swipe opens
+Winlator's own side menu (Input Controls, Active Windows, Exit).
+
+### Quick play guide (tablet)
+1. Winlator → ▶ on the container → file manager opens on **D:** (the game folder).
+2. Double-tap `gta-vc.exe`. Black intro videos? Tap once to skip.
+3. **Start Game → Load Game → slot** of your save (we keep a 100% save in slot 4).
+4. Cheats: hold **View** + click **RS** → pick with View + D-pad/face buttons → View + RT to close.
+
+Result: offline, HD, Deluxe cars, controller via GInput, 100% save, cheat menu on the controller. Playable.
 
 ---
 
