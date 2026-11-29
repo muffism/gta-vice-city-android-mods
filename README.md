@@ -143,7 +143,21 @@ text, so no d3d9 overlay is needed.
    `dh_MEGAMENU.cs` → `CLEO\`, `dh_MEGAMENU.fxt` → `CLEO\CLEO_TEXT\`.
    Menu: **N+M** to open, **1-0** to pick, **X** back, **S** exit. Locations, missions, upgrades (invincibility, health &
    armour, infinite ammo, wanted level, money), vehicles, clothes, characters, weapons, time, specials.
-3. No keyboard on a tablet? Import [`tablet/VC-Cheats-touch-buttons.icp`](tablet/VC-Cheats-touch-buttons.icp) in Winlator
+3. **Controller (recommended): [`cheatpad/CheatPad.asi`](cheatpad)**, our own small mod (source `cheatpad.c`, built with
+   `zig cc -target x86-windows-gnu -shared`). Drop it in `scripts\`. Hold **BACK (View)** and press:
+
+   | BACK + | Sends | In the cheat menu |
+   |---|---|---|
+   | RS click | N+M | open menu |
+   | D-pad ↑ → ↓ ← | 1 2 3 4 | options 1-4 |
+   | A B X Y | 5 6 7 8 | options 5-8 |
+   | LB / RB | 9 / 0 | options 9 / 0 |
+   | LT | X | back |
+   | RT | S | exit |
+   | LS click | [ | max health |
+
+   It only reads XInput and injects keys, so the pad keeps working normally; writes `scripts\CheatPad.log`.
+4. Touch alternative: import [`tablet/VC-Cheats-touch-buttons.icp`](tablet/VC-Cheats-touch-buttons.icp) in Winlator
    (*Input Controls → Import Profile*). It adds a slim column on the right edge: MENU (=N+M), 1-9, 0, [, ], BACK, EXIT.
    In game: Winlator menu → *Input Controls* → profile **VC Cheats** → OK. The Xbox controller keeps working alongside.
    (Selection doesn't persist between launches: pick it once per session.)
