@@ -146,19 +146,21 @@ text, so no d3d9 overlay is needed.
    Menu: **N+M** to open, **1-0** to pick, **X** back, **S** exit. Locations, missions, upgrades (invincibility, health &
    armour, infinite ammo, wanted level, money), vehicles, clothes, characters, weapons, time, specials.
 3. **Controller (recommended): [`cheatpad/CheatPad.asi`](cheatpad)**, our own small mod (source `cheatpad.c`, built with
-   `zig cc -target x86-windows-gnu -shared`). Drop it in `scripts\`. Hold **BACK (View)** and press:
+   `zig cc -target x86-windows-gnu -shared`). Drop it in `scripts\`.
 
-   | BACK + | Sends | In the cheat menu |
-   |---|---|---|
-   | RS click | N+M | open menu |
-   | D-pad ↑ → ↓ ← | 1 2 3 4 | options 1-4 |
-   | A B X Y | 5 6 7 8 | options 5-8 |
-   | LB / RB | 9 / 0 | options 9 / 0 |
-   | LT | X | back |
-   | RT | S | exit |
-   | LS click | [ | max health |
+   | Controller | Does |
+   |---|---|
+   | **View + RS click** | open the cheat menu |
+   | **hold View + D-pad ↓ / ↑** | move through the menu, the selected line turns **yellow** |
+   | **release View** | pick the yellow line |
+   | **View + B** | back one level |
+   | **View + Y** | close the menu |
+   | quick tap of View | normal camera change (unchanged) |
 
-   It only reads XInput and injects keys, so the pad keeps working normally; writes `scripts\CheatPad.log`.
+   How it works: it hooks `XInputGetState` / ordinal 100 (`XInputGetStateEx`, which GInput uses) in `xinput1_3`, so
+   it runs on the game thread. While View is held it hides the pad from the game (no camera/replay/weapon switch)
+   and writes a copy of the help-box text (`CHud` buffer `0x78C5F8`, source `0x939028`, VC 1.0) with
+   `~y~ ... ~w~` around the selected item. On release it sends the item's key (1-9, 0, [ or ]). Log: `scripts\CheatPad.log`.
 4. Touch alternative: import [`tablet/VC-Cheats-touch-buttons.icp`](tablet/VC-Cheats-touch-buttons.icp) in Winlator
    (*Input Controls → Import Profile*). It adds a slim column on the right edge: MENU (=N+M), 1-9, 0, [, ], BACK, EXIT.
    In game: Winlator menu → *Input Controls* → profile **VC Cheats** → OK. The Xbox controller keeps working alongside.
@@ -177,14 +179,14 @@ text, so no d3d9 overlay is needed.
 | RB | centre camera | LS click | horn |
 
 Pair the controller over Bluetooth with Android; Winlator passes it to the game (no Input Controls profile needed).
-Hold **View** for the CheatPad cheat combos above. When the game is running, the Android back swipe opens
+Hold **View** for the CheatPad cheat menu controls above. When the game is running, the Android back swipe opens
 Winlator's own side menu (Input Controls, Active Windows, Exit).
 
 ### Quick play guide (tablet)
 1. Winlator → ▶ on the container → file manager opens on **D:** (the game folder).
 2. Double-tap `gta-vc.exe`. Black intro videos? Tap once to skip.
 3. **Start Game → Load Game → slot** of your save (we keep a 100% save in slot 4).
-4. Cheats: hold **View** + click **RS** → pick with View + D-pad/face buttons → View + RT to close.
+4. Cheats: **View + RS** opens the menu → hold **View**, D-pad ↓/↑ to the yellow line → release View. View + B back, View + Y close.
 
 Result: offline, HD, Deluxe cars, controller via GInput, 100% save, cheat menu on the controller. Playable.
 
