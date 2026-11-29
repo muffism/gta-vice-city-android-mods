@@ -114,7 +114,7 @@ unmodded game loaded straight into gameplay at ~2x the menu framerate.
 |---|---|
 | Graphics driver (Vulkan) | **Vortek** |
 | DX wrapper (Direct3D) | **DXVK** (2.4.1 bundled) |
-| Screen size | 2960×1848 (native) |
+| Screen size | 2960×1848 (native), or custom **2048×1280** (~70%, more FPS). Set the **same** Screen Resolution in the game's Display Setup menu, otherwise the picture looks windowed. Fallback: 1920×1200 |
 | Box64 preset | Stability |
 | Windows version | Windows XP (Win10 default also fine) |
 | Processor affinity | all cores |
