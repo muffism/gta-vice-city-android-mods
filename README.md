@@ -123,7 +123,10 @@ unmodded game loaded straight into gameplay at ~2x the menu framerate.
 ### Game-side changes for the tablet build
 - `scripts\global.ini` → **`UseD3D8to9=0`** ([`configs/tablet/global.ini`](configs/tablet/global.ini)).
   Let DXVK handle Direct3D 8 natively. With the d3d8→d3d9 converter on Vortek the menus render garbled.
-- **GrinchTrainer removed:** it crashes on load on this path (`c0000005` inside the trainer). GInput's controller cheat combos still work.
+- **GrinchTrainer removed:** it crashes on load on this path (`c0000005` inside the trainer), and it needs the
+  d3d8→d3d9 converter, which on Vortek draws garbage blocks over menus and gameplay (with or without the trainer).
+  So no trainer on the tablet; GInput's controller cheat combos still work.
+- Controller: GInput `ControlsSet=5` (GTA IV-style: LT aim / RT shoot, RT gas / LT brake). Restart the game after editing the ini.
 - **SkyGfx removed.** Under Winlator it errors with *"SkyGFX: Couldn't load neo\neo.txd"*.
   ⚠ Winlator's ASI loader also loads `.asi` files from **subfolders**, so a "moved aside" `skygfx.asi` in
   e.g. `_extras\` still loads. Rename it to `.asi.disabled`.
