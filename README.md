@@ -134,6 +134,20 @@ unmodded game loaded straight into gameplay at ~2x the menu framerate.
 - Intro `.mpg` videos moved out. They're black under Winlator anyway (no MPEG decoding), and skipping them is faster.
 - HD textures + Deluxe cars + 100% save all work with the settings above (~40 FPS indoors, smooth outdoors).
 
+### Cheats / trainer on the tablet (works): CLEO + Mega CLEO Cheat Menu + touch buttons
+GrinchTrainer can't run on the tablet (see above), but a **CLEO script menu** can: it draws with the game's own
+text, so no d3d9 overlay is needed.
+1. [CLEO for VC](https://github.com/cleolibrary/III.VC.CLEO/releases) v2.2.0: put `VC.CLEO.asi` in `scripts\` (our loader
+   only loads from `scripts\`) and the `CLEO\` folder next to `gta-vc.exe`.
+2. **Mega CLEO Cheat Menu** v2.5 (DarkHunter, English translation by Birds0And0Games_YT, on LibertyCity):
+   `dh_MEGAMENU.cs` → `CLEO\`, `dh_MEGAMENU.fxt` → `CLEO\CLEO_TEXT\`.
+   Menu: **N+M** to open, **1-0** to pick, **X** back, **S** exit. Locations, missions, upgrades (invincibility, health &
+   armour, infinite ammo, wanted level, money), vehicles, clothes, characters, weapons, time, specials.
+3. No keyboard on a tablet? Import [`tablet/VC-Cheats-touch-buttons.icp`](tablet/VC-Cheats-touch-buttons.icp) in Winlator
+   (*Input Controls → Import Profile*). It adds a slim column on the right edge: MENU (=N+M), 1-9, 0, [, ], BACK, EXIT.
+   In game: Winlator menu → *Input Controls* → profile **VC Cheats** → OK. The Xbox controller keeps working alongside.
+   (Selection doesn't persist between launches: pick it once per session.)
+
 Result: offline, HD, Deluxe cars, controller via GInput, 100% save. Playable.
 
 ---
