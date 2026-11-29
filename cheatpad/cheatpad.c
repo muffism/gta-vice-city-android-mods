@@ -1,9 +1,10 @@
 /*
- * CheatPad.asi v3 - drive keyboard-only cheat menus (e.g. the Mega CLEO Cheat Menu) from an Xbox controller.
+ * CheatPad.asi v4 - drive keyboard-only cheat menus (e.g. the Mega CLEO Cheat Menu) from an Xbox controller.
  *
  *   VIEW + RS click  = open the cheat menu (N+M)
  *   hold VIEW + D-pad Down/Up = move through the menu; the selected line turns YELLOW
  *   release VIEW     = pick the yellow line (sends its key: 1..9, 0, [ or ])
+ *   "UP" (top line of every menu) = back to the main menu (on the main menu: close)
  *   VIEW + B         = back one level (X)
  *   VIEW + Y         = close the menu (S)
  * A quick tap of VIEW still does the game's normal camera change. While VIEW is held the game
@@ -106,34 +107,65 @@ static int menuOpen(void) {
     return HelpMessage[0] && (findItem(HelpMessage, 0) >= 0 || findItem(HelpMessage, 9) >= 0);
 }
 
-/* draw the help box with item `it` in yellow; returns 0 if that item isn't in the box */
-static int highlight(int it) {
+static int upPad = 22;
+#define SEL_UP (-1)   /* our extra "UP" line at the top of every menu */
+
+static int isMainMenu(const unsigned short *s) {   /* header says "MAIN MENU" */
+    static const char k[] = "MAIN MENU";
+    for (int i = 0; i < 64 && s[i]; i++) {
+        int j = 0;
+        while (k[j] && s[i + j] == (unsigned char)k[j]) j++;
+        if (!k[j]) return 1;
+    }
+    return 0;
+}
+
+static int firstItemPos(const unsigned short *s) {
+    for (int i = 0; i < HELPLEN - 1 && s[i]; i++) if (itemAt(s, i) >= 0) return i;
+    return -1;
+}
+
+static void put(unsigned short *out, int *o, const char *t) {
+    for (int i = 0; t[i] && *o < HELPLEN - 1; i++) out[(*o)++] = (unsigned char)t[i];
+}
+
+/* write the menu to the drawn help box: "UP" line under the header, and line `hl` in yellow
+   (hl = SEL_UP, an item 0..11, or -2 for no highlight). Returns 0 if no menu is shown. */
+static unsigned short lastOut[HELPLEN];
+static int render(int hl) {
     unsigned short src[HELPLEN], out[HELPLEN];
     int n = 0, o = 0;
     while (n < HELPLEN - 1 && HelpMessage[n]) { src[n] = HelpMessage[n]; n++; }
     src[n] = 0;
-    int p = findItem(src, it);
-    if (p < 0) return 0;
-    /* the item runs until the next item / line break; then trim trailing spaces */
-    int e = p + 1;
-    while (e < n && itemAt(src, e) < 0 &&
-           !(src[e] == '~' && e + 2 < n && (src[e + 1] == 'n' || src[e + 1] == 'N') && src[e + 2] == '~')) e++;
-    while (e > p && src[e - 1] == ' ') e--;
-    static const char Y[] = "~y~", W[] = "~w~";
-    for (int i = 0; i < p && o < HELPLEN - 1; i++) out[o++] = src[i];
-    for (int i = 0; Y[i] && o < HELPLEN - 1; i++) out[o++] = (unsigned char)Y[i];
-    for (int i = p; i < e && o < HELPLEN - 1; i++) out[o++] = src[i];
-    for (int i = 0; W[i] && o < HELPLEN - 1; i++) out[o++] = (unsigned char)W[i];
-    for (int i = e; i < n && o < HELPLEN - 1; i++) out[o++] = src[i];
+    int p0 = firstItemPos(src);
+    if (p0 < 0) return 0;
+    int hs = p0;
+    while (hs > 0 && src[hs - 1] == ' ') hs--;
+    int p = -1, e = -1;
+    if (hl >= 0 && (p = findItem(src, hl)) >= 0) {
+        e = p + 1;
+        while (e < n && itemAt(src, e) < 0 &&
+               !(src[e] == '~' && e + 2 < n && (src[e + 1] == 'n' || src[e + 1] == 'N') && src[e + 2] == '~')) e++;
+        while (e > p && src[e - 1] == ' ') e--;
+    }
+    /* "UP" first, padded with spaces to exactly one line so the title wraps to line 2
+       (the help box can't take ~n~ line breaks: they hang the game) */
+    put(out, &o, hl == SEL_UP ? "~y~UP~w~" : "UP");
+    for (int k = 0; k < upPad && o < HELPLEN - 1; k++) out[o++] = ' ';
+    for (int i = 0; i < hs && o < HELPLEN - 1; i++) out[o++] = src[i];
+    out[o++] = ' ';
+    for (int i = p0; i < n && o < HELPLEN - 1; i++) {
+        if (i == p) put(out, &o, "~y~");
+        if (i == e) put(out, &o, "~w~");
+        out[o++] = src[i];
+    }
+    if (e == n) put(out, &o, "~w~");
     out[o] = 0;
-    for (int i = 0; i <= o; i++) HelpMessageToPrint[i] = out[i];
+    int same = 1;
+    for (int i = 0; i <= o; i++) if (HelpMessageToPrint[i] != out[i]) { same = 0; break; }
+    if (!same) for (int i = 0; i <= o; i++) HelpMessageToPrint[i] = out[i];
+    for (int i = 0; i <= o; i++) lastOut[i] = out[i];
     return 1;
-}
-
-static void unhighlight(void) {
-    int i = 0;
-    for (; i < HELPLEN - 1 && HelpMessage[i]; i++) HelpMessageToPrint[i] = HelpMessage[i];
-    HelpMessageToPrint[i] = 0;
 }
 
 static void logHelp(void) {
@@ -145,15 +177,17 @@ static void logHelp(void) {
 }
 
 /* ---------- selection state machine (game thread) ---------- */
-static int holding, moved, acted, sel, passFrames, highlighted, loggedHelp;
+static int holding, moved, acted, sel, passFrames, loggedHelp;
 static DWORD holdStart;
 static WORD prevButtons;
 
+/* order on screen: UP, then items 1..9,0,[,] that exist in the menu */
 static void step(int dir) {
-    for (int k = 0; k < NITEMS; k++) {
-        sel = (sel + dir + NITEMS) % NITEMS;
-        if (findItem(HelpMessage, sel) >= 0) return;
-    }
+    int order[NITEMS + 1], n = 0, cur = 0;
+    order[n++] = SEL_UP;
+    for (int it = 0; it < NITEMS; it++) if (findItem(HelpMessage, it) >= 0) order[n++] = it;
+    for (int i = 0; i < n; i++) if (order[i] == sel) cur = i;
+    sel = order[(cur + dir + n) % n];
 }
 
 static WORD process(WORD buttons, int gameThread) {
@@ -161,6 +195,7 @@ static WORD process(WORD buttons, int gameThread) {
     WORD pressed = buttons & ~prevButtons;
     WORD out = buttons;
     releasePending(0);
+    int open = gameThread ? menuOpen() : 1;
 
     if (buttons & BACK) {
         if (!holding) {
@@ -173,24 +208,30 @@ static WORD process(WORD buttons, int gameThread) {
         if (pressed & RS)   { press('N', 'M'); acted = 1; logline("open menu"); }
         if (pressed & BB)   { press('X', 0);   acted = 1; logline("back"); }
         if (pressed & BY)   { press('S', 0);   acted = 1; logline("close"); }
-        if (gameThread) {
-            if (!acted && menuOpen() && (moved || now - holdStart > TAP_MS)) highlighted = highlight(sel);
-            else if (highlighted) { unhighlight(); highlighted = 0; }
-        }
+        if (gameThread && open)
+            render((!acted && (moved || now - holdStart > TAP_MS)) ? sel : -2);
         out = 0;   /* hide the pad from the game while VIEW is held */
-    } else if (holding) {
-        holding = 0;
-        if (highlighted) { unhighlight(); highlighted = 0; }
-        if (!acted && (moved || now - holdStart > TAP_MS)) {
-            if (!gameThread || menuOpen()) {
-                char t[32];
-                press(itemKey[sel], 0);
-                wsprintfA(t, "picked %c", itemChar[sel]);
-                logline(t);
+    } else {
+        if (holding) {
+            holding = 0;
+            if (!acted && (moved || now - holdStart > TAP_MS)) {
+                if (open) {
+                    char t[32];
+                    if (sel == SEL_UP) {
+                        int mainMenu = gameThread && isMainMenu(HelpMessage);
+                        press(mainMenu ? 'S' : 'X', 0);
+                        logline(mainMenu ? "picked UP (close)" : "picked UP (back)");
+                    } else {
+                        press(itemKey[sel], 0);
+                        wsprintfA(t, "picked %c", itemChar[sel]);
+                        logline(t);
+                    }
+                }
+            } else if (!acted) {
+                passFrames = 6;   /* quick tap: let the game see VIEW (camera change) */
             }
-        } else if (!acted) {
-            passFrames = 6;   /* quick tap: let the game see VIEW (camera change) */
         }
+        if (gameThread && open) render(-2);   /* keep the UP line visible */
     }
     if (passFrames > 0 && !(buttons & BACK)) { out |= BACK; passFrames--; }
     prevButtons = buttons;
@@ -210,6 +251,7 @@ static DWORD handle(DWORD idx, PADSTATE *st, DWORD r) {
         if (GetAsyncKeyState(VK_F10) & 0x8000) st->Gamepad.wButtons |= DOWN;
         if (GetAsyncKeyState(VK_F11) & 0x8000) st->Gamepad.wButtons |= UP;
         if (GetAsyncKeyState(VK_F8) & 0x8000)  st->Gamepad.wButtons |= RS;
+        { static int f12; int d = (GetAsyncKeyState(VK_F12) & 0x8000) != 0; if (d && !f12) { char t[32]; upPad = upPad >= 30 ? 14 : upPad + 1; wsprintfA(t, "upPad=%d", upPad); logline(t); } f12 = d; }
 #endif
         if (r == ERROR_SUCCESS) {
             WORD before = st->Gamepad.wButtons;
@@ -309,7 +351,7 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         DWORD n = GetModuleFileNameA(inst, logpath, MAX_PATH - 16);
         while (n && logpath[n - 1] != '\\') n--;
         lstrcpyA(logpath + n, "CheatPad.log");
-        logline("CheatPad v3 started");
+        logline("CheatPad v4 started");
         HMODULE x = LoadLibraryA("xinput1_3.dll");
         if (x && patchExport(x, "XInputGetState", (void *)hookGetState, (void **)&realGetState)) {
             logline("export hooked");

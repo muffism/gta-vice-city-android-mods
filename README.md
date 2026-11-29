@@ -153,6 +153,7 @@ text, so no d3d9 overlay is needed.
    | **View + RS click** | open the cheat menu |
    | **hold View + D-pad ↓ / ↑** | move through the menu, the selected line turns **yellow** |
    | **release View** | pick the yellow line |
+   | **UP** (top line of every menu) | back to the main menu; on the main menu it closes the cheat menu |
    | **View + B** | back one level |
    | **View + Y** | close the menu |
    | quick tap of View | normal camera change (unchanged) |
@@ -160,7 +161,7 @@ text, so no d3d9 overlay is needed.
    How it works: it hooks `XInputGetState` / ordinal 100 (`XInputGetStateEx`, which GInput uses) in `xinput1_3`, so
    it runs on the game thread. While View is held it hides the pad from the game (no camera/replay/weapon switch)
    and writes a copy of the help-box text (`CHud` buffer `0x78C5F8`, source `0x939028`, VC 1.0) with
-   `~y~ ... ~w~` around the selected item. On release it sends the item's key (1-9, 0, [ or ]). Log: `scripts\CheatPad.log`.
+   `~y~ ... ~w~` around the selected item, plus an `UP` line on top (padded with spaces to one line: `~n~` line breaks hang the game's help box). On release it sends the item's key (1-9, 0, [ or ]). Log: `scripts\CheatPad.log`.
 4. Touch alternative: import [`tablet/VC-Cheats-touch-buttons.icp`](tablet/VC-Cheats-touch-buttons.icp) in Winlator
    (*Input Controls → Import Profile*). It adds a slim column on the right edge: MENU (=N+M), 1-9, 0, [, ], BACK, EXIT.
    In game: Winlator menu → *Input Controls* → profile **VC Cheats** → OK. The Xbox controller keeps working alongside.
